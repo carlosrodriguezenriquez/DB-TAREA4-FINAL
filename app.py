@@ -10,7 +10,7 @@ st.set_page_config(
     layout='wide'
 )
 
-
+ANÁLISIS ROTACIÓN EMPLEADOS
 st.title('AnálisisRotación de Empleados (IBM HR Analytics)')
 st.markdown('''
 **Dataset:** *IBM HR Analytics Employee Attrition & Performance* | **Fuente:** IBM Data Scientists / Kaggle  
@@ -187,15 +187,76 @@ else:
 
 st.divider()
 
-# ==============================================================================
-# SECCIÓN 4
-# ==============================================================================
-st.header('4. Hallazgos Clave y Recomendaciones')
-st.markdown('''
-toma de decisiones en Gestión Humana:
+st.header('4. Informe: Claves en Rotación de Personal')
 
-1. **Factor crítico de retención:** La distribución salarial muestra una fuerte concentración en niveles bajos e intermedios, con valores atípicos altos correspondientes a cargos directivos. Los empleados que deciden salir de la empresa presentan ingresos mensuales considerablemente menores frente a quienes permanecen.
-2. **El desgaste por horas extra dispara la fuga de talento:** Aunque la mayoría del personal no realiza horas extra, entre quienes sí las hacen la proporción de renuncias aumenta drásticamente en comparación con quienes mantienen una jornada regular.
-3. **Progresión profesional:** Existe una relación casi directa entre el nivel del cargo (*JobLevel*), los años de experiencia total y el ingreso mensual, lo que indica que el crecimiento salarial depende fuertemente de los ascensos jerárquicos.
-4. **Acciones recomendadas:** Priorizar revisiones salariales en los niveles operativos y de entrada, y establecer alertas tempranas de sobrecarga laboral en equipos con alto volumen de horas extra.
+st.markdown('''
+### ¿Qué analicé?
+Se revisó la información laboral, salarial y demográfica de los colaboradores de la compañía, distribuidos en las áreas de Investigación-Desarrollo, Ventas-Recursos Humanos. El propósito fue entender la razon por la cual algunas personas deciden renunciar mientras continua en la organización, se evaluarn aspectos cotidianos como asignación salarial mensual, la frecuencia con la que trabajan en horas extra, la antigüedad en el cargo y el área donde trabajan.
+
+### ¿Qué encontré?
+Al observar el comportamiento del equipo se denotan 03 aspectos:
+* **La fuga de talento se concentra en los sueldos más bajos:** de todo el personal, aproximadamente **16 de cada 100 empleados** han dejado la empresa. Quienes renuncian ganan, en promedio, cerca de **$4,787 USD al mes**, una cifra muy inferior al promedio de **$6,832 USD** que perciben quienes se quedan.
+* **El trabajo en horas extra catapultan las renuncias:** Entre los colaboradores que trabajan jornadas adicionales, casi **1 de cada 3 termina renunciando (30.5%)**, mientras que en el grupo con horario regular las salidas apenas llegan a **1 de cada 10 (10.4%)**.
+* **El área de Ventas presenta la mayor fuga de personal:** asi Investigación y Desarrollo es el área más grande, Ventas registra la proporción más alta de renuncias frente al tamaño de su equipo.
+
+### ¿Qué significa?
+Estos resultados muestran que la rotación no ocurre al azar ni afecta por igual a toda la empresa. El desgaste acumulado por jornadas extendidas, sumado a una remuneración baja en los cargos iniciales y operativos, está empujando a los colaboradores a buscar mejores oportunidades fuera de la organización. Perder personal en estas áreas implica asumir costos constantes de contratación, curvas de aprendizaje lentas y pérdida de continuidad comercial.
+
+### ¿Qué se recomendaría?
+La recomendación es que para frenar la salida de talento y mejorar la estabilidad de los equipos, se aplique tres acciones concretas:
+1. **Revisar las asignaciones salariales de ingreso:** Ajustar la compensación y los esquemas de incentivos en los cargos operativos y en el equipo de Ventas para hacerlos más competitivos frente al mercado.
+2. **Controlar las horas extra:** Establecer límites mensuales de jornadas adicionales y crear alertas tempranas para detectar sobrecarga laboral antes de que derive en renuncias.
+3. **Crear rutas para el crecimiento temprano:** Diseñar planes de ascenso y reconocimiento durante los primeros dos años de antigüedad, que es la etapa donde los colaboradores son más vulnerables a dejar la empresa.
 ''')
+
+# Dos visualizaciones ejecutivas en lenguaje no técnico (actualizables con filtros)
+st.subheader('Resumen para Toma de Decisiones')
+ejec_col1, ejec_col2 = st.columns(2)
+
+with ejec_col1:
+    fig_ej1, ax_ej1 = plt.subplots(figsize=(6, 4))
+    tasa_ot = (
+        df_filtrado.groupby('OverTime')['Attrition']
+        .apply(lambda x: (x == 'Yes').mean() * 100)
+        .reset_index()
+    )
+    tasa_ot['Jornada'] = tasa_ot['OverTime'].map({
+        'No': 'Horario Regular',
+        'Yes': 'Con Horas Extra'
+    })
+    sns.barplot(
+        data=tasa_ot, x='Jornada', y='Attrition',
+        palette=['#4c9f70', '#d95f59'], ax=ax_ej1
+    )
+    ax_ej1.set_title('% Empleados que Renuncian según su Jornada')
+    ax_ej1.set_xlabel('Tipo Jornada Laboral')
+    ax_ej1.set_ylabel('% Renuncias')
+    ax_ej1.set_ylim(0, max(tasa_ot['Attrition'].max() + 8, 10))
+    for i, v in enumerate(tasa_ot['Attrition']):
+        ax_ej1.text(i, v + 1, f'{v:.1f}%', ha='center', fontweight='bold')
+    st.pyplot(fig_ej1)
+
+with ejec_col2:
+    fig_ej2, ax_ej2 = plt.subplots(figsize=(6, 4))
+    prom_sal = (
+        df_filtrado.groupby('Attrition')['MonthlyIncome']
+        .mean()
+        .reset_index()
+    )
+    prom_sal['Estado'] = prom_sal['Attrition'].map({
+        'No': 'Permanece en Empresa',
+        'Yes': 'Renunció a la Empresa'
+    })
+    sns.barplot(
+        data=prom_sal, x='Estado', y='MonthlyIncome',
+        palette=['#2b5c8f', '#e08e45'], ax=ax_ej2
+    )
+    ax_ej2.set_title('Sueldo Mensual Promedio: Quienes se Quedan vs. Quienes se Van')
+    ax_ej2.set_xlabel('Situación del trabajador')
+    ax_ej2.set_ylabel('Sueldo Mensual Promedio ($ USD)')
+    ax_ej2.set_ylim(0, prom_sal['MonthlyIncome'].max() * 1.18)
+    for i, v in enumerate(prom_sal['MonthlyIncome']):
+        ax_ej2.text(i, v + 150, f'${v:,.0f}', ha='center', fontweight='bold')
+    st.pyplot(fig_ej2)
+''')
+
