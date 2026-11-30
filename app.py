@@ -10,7 +10,7 @@ st.set_page_config(
     layout='wide'
 )
 
-ANÁLISIS ROTACIÓN EMPLEADOS
+#ANÁLISIS ROTACIÓN EMPLEADOS
 st.title('AnálisisRotación de Empleados (IBM HR Analytics)')
 st.markdown('''
 **Dataset:** *IBM HR Analytics Employee Attrition & Performance* | **Fuente:** IBM Data Scientists / Kaggle  
