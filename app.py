@@ -257,5 +257,5 @@ with ejec_col2:
     for i, v in enumerate(prom_sal['MonthlyIncome']):
         ax_ej2.text(i, v + 150, f'${v:,.0f}', ha='center', fontweight='bold')
     st.pyplot(fig_ej2)
-''')
+
 
